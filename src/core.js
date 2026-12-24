@@ -186,6 +186,7 @@ export function estimate(opts, data = DATA) {
       monthly_total: round(total),
     },
     link: shareLink(model, { inputTokens, outputTokens, volume, unit, cachePct, batch: batchApplied, tier }),
+    url: shareLink(model, { inputTokens, outputTokens, volume, unit, cachePct, batch: batchApplied, tier }), // same as link
     link_notes: linkNotes,
     notes,
     warnings,
@@ -208,6 +209,8 @@ export function shareLink(model, w) {
   ];
   if (w.batch) parts.push(["batch", "1"]);
   if (w.tier === "long" || w.tier === "standard") parts.push(["tier", w.tier]);
+  // Attribution only: tokenhubs.dev reads model/in/out/vol/unit/cache/batch/tier and ignores other parameters.
+  parts.push(["utm_source", "cli"]);
   return SITE_BASE + "?" + parts.map(([k, v]) => k + "=" + encodeURIComponent(v).replace(/%2F/gi, "/")).join("&");
 }
 

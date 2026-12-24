@@ -35,7 +35,7 @@ gpt-6.2-sol (OpenAI)
   price/1M: in $2.00, out $10.00, cache read $0.10 | standard | prices as of 2026-12-24, checked 2026-12-01 | https://platform.openai.com/docs/pricing
 
 Estimated from published official list prices, not an invoice.
-Web calculator: https://tokenhubs.dev/?model=gpt-6.2-sol&in=1500&out=400&vol=500&unit=day&cache=30
+Web calculator: https://tokenhubs.dev/?model=gpt-6.2-sol&in=1500&out=400&vol=500&unit=day&cache=30&utm_source=cli
   (the web calculator has no fee option, so the linked page shows the total before the fee)
 ```
 
@@ -46,9 +46,10 @@ With `--cache 0` and no fee the same workload is $105.00/month.
 | Option | Meaning | Default |
 |---|---|---|
 | `-m, --model <id>` | Model id: `gpt-6.2-sol`, `openai/gpt-6.2-sol`, `deepseek-flash-offpeak`, ... | required (or use `--list` / `--all`) |
-| `--in <tokens>` | Input tokens per request | 1500 |
+| `--file <path>` | Local file or directory; input tokens per request are estimated from its size (see [Estimate a local file or directory](#estimate-a-local-file-or-directory)) | |
+| `--in <tokens>` | Input tokens per request (cannot be combined with `--file`) | 1500 |
 | `--out <tokens>` | Output tokens per request | 400 |
-| `--vol <n>` | Requests per day or per month | 500 |
+| `--vol <n>` | Requests per day or per month | 500 (1 with `--file`) |
 | `--unit <day\|month>` | Unit of `--vol`; a month is counted as 30 days | day |
 | `--cache <pct>` | Share of input tokens served from the prompt cache, 0-100 (capped at 90, as on tokenhubs.dev) | 0 |
 | `--fee <pct>` | Gateway / top-up fee in percent, added on top of the estimate | 0 |
@@ -59,7 +60,67 @@ With `--cache 0` and no fee the same workload is $105.00/month.
 | `--all` | Estimate every model for the same workload, cheapest first | |
 | `-l, --list` | List models with their rates per 1M tokens | |
 | `--json` | JSON output | |
+| `--print-only` | With `open`: print the link without opening a browser (alias `--no-open`) | |
 | `-h, --help`, `-v, --version` | Help / version | |
+
+Commands (optional): `estimate` and `calc` are the same as the default estimate and accept a positional path; `open` prints the pre-filled tokenhubs.dev link and opens it in your browser (see below).
+
+## Estimate a local file or directory
+
+Pass a file or directory with `--file <path>`, or as a positional path (optionally after `estimate` / `calc`). The input tokens per request are estimated from the total size of the files, and the cost is computed as usual:
+
+```bash
+npx llm-api-cost-cli --model openai/gpt-6.2-sol --file src --out 2000 --vol 20
+npx llm-api-cost-cli calc ./prompt.txt --model claude-sonnet-5-5
+```
+
+```text
+gpt-6.2-sol (OpenAI)
+  File estimate: src (directory), 3 file(s), 27,321 bytes -> ~6,831 input tokens (rough heuristic: ~4 bytes/token)
+  6,831 in + 2,000 out tokens per request, 20 requests/day, 0% cached input (600 requests/month, 30 days)
+
+  Monthly cost: $20.20
+    input        $8.20
+    output       $12.00
+  price/1M: in $2.00, out $10.00, cache read $0.10 | standard | prices as of 2026-12-24, checked 2026-12-01 | https://platform.openai.com/docs/pricing
+  note: input tokens are a rough estimate from file size (~4 bytes/token), not a tokenizer count
+
+Estimated from published official list prices, not an invoice.
+Web calculator: https://tokenhubs.dev/?model=gpt-6.2-sol&in=6831&out=2000&vol=20&unit=day&cache=0&utm_source=cli
+```
+
+- The token count is a **rough heuristic: ~4 bytes per token** (rounded up). Real tokenizer counts differ, especially for non-English text, minified code or unusual formats.
+- Directories are walked recursively. `.git` and `node_modules` directories, binary files (files containing NUL bytes) and symbolic links are skipped; the output says how many were skipped.
+- With a path, `--vol` defaults to 1 (one request with this content), unless you set `--vol` yourself. `--out`, `--cache`, `--batch`, `--fee`, `--tier`, `--date` and `--all` work as usual. `--in` cannot be combined with a path.
+
+## Open the workload on tokenhubs.dev
+
+```bash
+npx llm-api-cost-cli open --model claude-sonnet-5-5 --in 8000 --out 1500 --vol 3000 --unit month --cache 35
+npx llm-api-cost-cli open gpt-6.2-sol --batch --print-only     # print the link, do not open a browser
+```
+
+```text
+https://tokenhubs.dev/?model=claude-sonnet-5-5&in=8000&out=1500&vol=3000&unit=month&cache=35&utm_source=cli
+```
+
+`open` builds the pre-filled link for the model and workload (same options as the estimate) and opens it in the default browser: `open` on macOS, `xdg-open` on Linux, `start` on Windows. The link is always printed to stdout. `--print-only` (alias `--no-open`) skips the browser, which is useful in scripts, CI or over SSH. `--json` prints `{ "model", "url", "opened", "print_only" }`.
+
+## Shareable tokenhubs.dev links
+
+Every estimate ends with a pre-filled link that restores the same model and workload in the web calculator, and the JSON output has it in `link` and `url`. The link uses the query parameters the tokenhubs.dev homepage reads: `model`, `in`, `out`, `vol`, `unit`, `cache`, `batch=1` and `tier=long|standard`, plus `utm_source=cli` for attribution (tokenhubs.dev ignores parameters it does not use). With `--all`, the text output ends with the link for the cheapest model.
+
+## Validate the dataset schema
+
+`scripts/validate-schema.mjs` is a zero-dependency validator for `data/pricing.json`. It checks the required top-level fields, ISO dates (`YYYY-MM-DD`, real calendar dates), valid `http(s)` `source_url`s, non-negative finite prices (`cache_read` may be `null`), unique model ids and qualified ids, Batch multipliers, long-context tiers, and that the dated price rows of each model and currency neither overlap nor leave gaps.
+
+```bash
+npm run validate-data                          # validate data/pricing.json
+node scripts/validate-schema.mjs path/to.json  # validate another file
+npm run check-data                             # generated dataset up to date + schema validation
+```
+
+It exits with status 1 and lists every error when validation fails. CI runs it on every push and pull request.
 
 ## How the estimate is computed
 

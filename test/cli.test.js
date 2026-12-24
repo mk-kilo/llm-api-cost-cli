@@ -35,7 +35,7 @@ for (const [model, expected] of SITE) {
 test("defaults equal the example workload", () => {
   const r = run(["--model", "openai/gpt-6.2-sol"]);
   assert.equal(monthly(r.stdout), "$105.00");
-  assert.match(r.stdout, /Web calculator: https:\/\/tokenhubs\.dev\/\?model=gpt-6\.2-sol&in=1500&out=400&vol=500&unit=day&cache=0$/m);
+  assert.match(r.stdout, /Web calculator: https:\/\/tokenhubs\.dev\/\?model=gpt-6\.2-sol&in=1500&out=400&vol=500&unit=day&cache=0&utm_source=cli$/m);
 });
 
 test("cache share 30% matches tokenhubs ($92.17 before fee)", () => {
@@ -98,7 +98,7 @@ test("--batch applies the official Batch multiplier where listed", () => {
   const j = JSON.parse(run(["--json", "--model", "gpt-6.2-sol", "--batch"]).stdout);
   assert.equal(j.batch, true);
   assert.equal(j.costs.monthly_total, 52.5);
-  assert.match(j.link, /&batch=1$/);
+  assert.match(j.link, /&batch=1&utm_source=cli$/);
   const d = JSON.parse(run(["--json", "--model", "deepseek-flash-offpeak", "--batch"]).stdout);
   assert.equal(d.batch, false);
   assert.equal(d.costs.monthly_total.toFixed(2), "6.97");

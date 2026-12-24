@@ -20,8 +20,9 @@
   "scripts": {
     "test": "node --test",
     "build-data": "node scripts/build-pricing.mjs",
-    "check-data": "node scripts/build-pricing.mjs --check",
-    "sync-data": "node scripts/sync-upstream.mjs"
+    "check-data": "node scripts/build-pricing.mjs --check && node scripts/validate-schema.mjs",
+    "sync-data": "node scripts/sync-upstream.mjs",
+    "validate-data": "node scripts/validate-schema.mjs"
   },
   "engines": {
     "node": ">=18.3.0"

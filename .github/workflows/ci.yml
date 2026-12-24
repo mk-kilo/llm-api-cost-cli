@@ -16,8 +16,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      - name: Check generated dataset is up to date
+      - name: Check generated dataset is up to date and matches the schema
         run: npm run check-data
+      - name: Validate data/pricing.json schema
+        run: npm run validate-data
       - name: Run tests
         run: npm test
       - name: Check package contents
