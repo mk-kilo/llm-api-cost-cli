@@ -1,0 +1,16 @@
+{
+  "note": "Announced price changes by effective date. A scheduled price replaces input/output/cache_read of the matching row (same currency and period) from effective_from. Batch and long-context tiers follow the same rules as the base price.",
+  "changes": [
+    {
+      "model": "gemini-3.8-flash",
+      "currency": "USD",
+      "period": null,
+      "effective_from": "2027-01-01",
+      "input": 1.5,
+      "output": 7.5,
+      "cache_read": 0.15,
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "note": "Google lists Gemini 3.8 Flash paid tier at $0.75 / $3.75 per 1M tokens through 2026-12-31 and $1.50 / $7.50 from 2027-01-01 (tokenhubs.dev/2027-pricing)."
+    }
+  ]
+}

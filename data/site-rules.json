@@ -1,0 +1,236 @@
+{
+  "source": "tokenhubs.dev homepage calculator PRICE_RULES (mk-kilo/tokenhubs-site site/index.html)",
+  "rules_checked": "2026-12-22",
+  "note": "batch = multiplier on input, output and cached-input rates when Batch pricing is used; null = no official Batch price verified. long = long-context tier: applies when input tokens per request are > th (ge=false) or >= th (ge=true); in/out/cached are the long-tier rates per 1M tokens.",
+  "rules": {
+    "gpt-6.2-sol": {
+      "v": "openai",
+      "batch": 0.5,
+      "long": {
+        "th": 272000,
+        "ge": false,
+        "in": 4,
+        "out": 15,
+        "cached": 0.2
+      }
+    },
+    "gpt-6.3-astra": {
+      "v": "openai",
+      "batch": 0.5,
+      "long": {
+        "th": 272000,
+        "ge": false,
+        "in": 16,
+        "out": 60,
+        "cached": 0.8
+      }
+    },
+    "gpt-6.2-astra": {
+      "v": "openai",
+      "batch": 0.5,
+      "long": {
+        "th": 272000,
+        "ge": false,
+        "in": 16,
+        "out": 60,
+        "cached": 0.8
+      }
+    },
+    "gpt-6.1-terra": {
+      "v": "openai",
+      "batch": 0.5,
+      "long": {
+        "th": 272000,
+        "ge": false,
+        "in": 2,
+        "out": 7.5,
+        "cached": 0.1
+      }
+    },
+    "gpt-6-luna": {
+      "v": "openai",
+      "batch": 0.5,
+      "long": {
+        "th": 272000,
+        "ge": false,
+        "in": 0.2,
+        "out": 0.75,
+        "cached": 0.02
+      }
+    },
+    "gpt-5.4": {
+      "v": "openai",
+      "batch": 0.5,
+      "long": {
+        "th": 272000,
+        "ge": false,
+        "in": 5,
+        "out": 22.5,
+        "cached": 0.5
+      }
+    },
+    "gpt-5.5": {
+      "v": "openai",
+      "batch": 0.5,
+      "long": {
+        "th": 272000,
+        "ge": false,
+        "in": 10,
+        "out": 45,
+        "cached": 1
+      }
+    },
+    "claude-fable-5-2": {
+      "v": "anthropic",
+      "batch": 0.5
+    },
+    "claude-opus-5-5": {
+      "v": "anthropic",
+      "batch": 0.5
+    },
+    "claude-sonnet-5-5": {
+      "v": "anthropic",
+      "batch": 0.5
+    },
+    "claude-haiku-5-5": {
+      "v": "anthropic",
+      "batch": 0.5,
+      "long": {
+        "th": 100000,
+        "ge": false,
+        "in": 0.5,
+        "out": 2.5,
+        "cached": 0.05
+      }
+    },
+    "gemini-4-carbon": {
+      "v": "google",
+      "batch": 0.5
+    },
+    "gemini-4-neon": {
+      "v": "google",
+      "batch": 0.5
+    },
+    "gemini-4-hydrogen": {
+      "v": "google",
+      "batch": 0.5
+    },
+    "gemini-3.8-flash": {
+      "v": "google",
+      "batch": 0.5
+    },
+    "gemini-3.5-flash-lite": {
+      "v": "google",
+      "batch": 0.5
+    },
+    "grok-4.7": {
+      "v": "xai",
+      "batch": 0.8,
+      "long": {
+        "th": 200000,
+        "ge": true,
+        "in": 4,
+        "out": 12,
+        "cached": 1
+      }
+    },
+    "grok-4.3": {
+      "v": "xai",
+      "batch": 0.8,
+      "long": {
+        "th": 200000,
+        "ge": true,
+        "in": 2.5,
+        "out": 5,
+        "cached": 0.4
+      }
+    },
+    "kimi-k3": {
+      "v": "kimi",
+      "batch": 0.6
+    },
+    "kimi-k3.1-pro": {
+      "v": "kimi",
+      "batch": 0.6
+    },
+    "deepseek-flash-peak": {
+      "v": "deepseek",
+      "batch": null,
+      "why": "No Batch API price is listed on the official DeepSeek pricing page (peak/off-peak is a time-of-day rate, not Batch)."
+    },
+    "deepseek-flash-offpeak": {
+      "v": "deepseek",
+      "batch": null,
+      "why": "No Batch API price is listed on the official DeepSeek pricing page (peak/off-peak is a time-of-day rate, not Batch)."
+    },
+    "deepseek-v4-pro-peak": {
+      "v": "deepseek",
+      "batch": null,
+      "why": "No Batch API price is listed on the official DeepSeek pricing page (peak/off-peak is a time-of-day rate, not Batch)."
+    },
+    "deepseek-v4-pro-offpeak": {
+      "v": "deepseek",
+      "batch": null,
+      "why": "No Batch API price is listed on the official DeepSeek pricing page (peak/off-peak is a time-of-day rate, not Batch)."
+    },
+    "glm-5.3": {
+      "v": "zai",
+      "batch": null,
+      "why": "No Batch API price was found on the official Z.ai pricing page."
+    },
+    "glm-5.3-flashx": {
+      "v": "zai",
+      "batch": null,
+      "why": "No Batch API price was found on the official Z.ai pricing page."
+    },
+    "qwen4-max": {
+      "v": "qwen",
+      "batch": null,
+      "why": "Batch eligibility is not verified for this International (Singapore) row."
+    },
+    "qwen3.8-max": {
+      "v": "qwen",
+      "batch": null,
+      "why": "The International (Singapore) qwen3.8-max row is not marked for Batch on the official page (the half-price Batch note appears on the China (Beijing) row)."
+    },
+    "qwen3.8-flash": {
+      "v": "qwen",
+      "batch": null,
+      "why": "Batch eligibility is not verified for this International (Singapore) row."
+    },
+    "qwen-plus": {
+      "v": "qwen",
+      "batch": null,
+      "why": "Batch eligibility is not verified for this International (Singapore) row.",
+      "long": {
+        "th": 256000,
+        "ge": false,
+        "in": 1.2,
+        "out": 3.6,
+        "cached": null
+      }
+    },
+    "qwen-flash": {
+      "v": "qwen",
+      "batch": null,
+      "why": "Batch eligibility is not verified for this International (Singapore) row.",
+      "long": {
+        "th": 256000,
+        "ge": false,
+        "in": 0.25,
+        "out": 2,
+        "cached": null
+      }
+    },
+    "doubao-seed-2.1-pro": {
+      "v": "volc",
+      "batch": null,
+      "why": "No model-specific Batch price was found on the official Volcengine Ark pricing page."
+    },
+    "doubao-seed-2.1-turbo": {
+      "v": "volc",
+      "batch": null,
+      "why": "No model-specific Batch price was found on the official Volcengine Ark pricing page."
+    }
+  }
+}

@@ -1,0 +1,78 @@
+# Flags LLM API list-price increases above 50%.
+#  - On a pull request that changes price data: compares the PR's data/pricing.json with the base branch.
+#    The check fails when any standard rate (input, output, cache read) rises by more than 50%,
+#    so the jump has to be looked at before the PR is merged.
+#  - Weekly (and on demand): fetches data/prices.json from mk-kilo/tokenhubsAi, rebuilds data/pricing.json,
+#    and compares it with the committed file. If a price rose by more than 50%, it opens (or updates)
+#    an issue labelled "price-jump". It never commits, merges or publishes anything.
+name: Price jump check
+on:
+  pull_request:
+    paths:
+      - "data/**"
+      - "scripts/**"
+      - ".github/workflows/price-jump-check.yml"
+  schedule:
+    - cron: "23 7 * * 2"   # Tuesdays 07:23 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  pull-request:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Rebuild dataset from the sources in this PR
+        run: npm run build-data
+      - name: Compare with the base branch
+        run: |
+          git show "origin/${{ github.base_ref }}:data/pricing.json" > "$RUNNER_TEMP/base-pricing.json"
+          node scripts/check-price-jumps.mjs --old "$RUNNER_TEMP/base-pricing.json" --new data/pricing.json --threshold 50 | tee -a "$GITHUB_STEP_SUMMARY"
+
+  upstream:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Keep a copy of the committed dataset
+        run: cp data/pricing.json "$RUNNER_TEMP/committed-pricing.json"
+      - name: Fetch the dataset from mk-kilo/tokenhubsAi and rebuild
+        run: npm run sync-data
+      - name: Check for increases above 50%
+        id: check
+        continue-on-error: true
+        run: node scripts/check-price-jumps.mjs --old "$RUNNER_TEMP/committed-pricing.json" --new data/pricing.json --threshold 50 --report "$RUNNER_TEMP/report.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Open or update an issue when a jump is found
+        if: steps.check.outputs.jumps != '' && steps.check.outputs.jumps != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "The weekly check found LLM API list-price increases above 50% in mk-kilo/tokenhubsAi compared with the dataset committed here."
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/report.txt"
+            echo '```'
+            echo
+            echo "Please confirm each change on the provider's official pricing page before updating the data."
+          } > "$RUNNER_TEMP/body.md"
+          existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --label price-jump --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh label create price-jump --repo "$GITHUB_REPOSITORY" --color D93F0B --description "Price increase above 50% found by the weekly check" 2>/dev/null || true
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "Price increase above 50% found" --label price-jump --body-file "$RUNNER_TEMP/body.md"
+          fi
+      - name: Fail the run when a jump is found
+        if: steps.check.outcome == 'failure'
+        run: exit 1

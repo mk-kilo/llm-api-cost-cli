@@ -1,0 +1,49 @@
+{
+  "name": "llm-api-cost-cli",
+  "version": "0.1.0",
+  "description": "Zero-dependency CLI and normalized JSON dataset to estimate monthly LLM API costs from official list prices, including prompt-cache share, long-context tiers, Batch prices and gateway fee %.",
+  "type": "module",
+  "bin": {
+    "llm-api-cost-cli": "bin/llm-api-cost-cli.js"
+  },
+  "exports": {
+    ".": "./src/core.js",
+    "./pricing.json": "./data/pricing.json"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "data/pricing.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "build-data": "node scripts/build-pricing.mjs",
+    "check-data": "node scripts/build-pricing.mjs --check",
+    "sync-data": "node scripts/sync-upstream.mjs"
+  },
+  "engines": {
+    "node": ">=18.3.0"
+  },
+  "keywords": [
+    "llm",
+    "api",
+    "cost",
+    "pricing",
+    "openai",
+    "claude",
+    "gemini",
+    "calculator",
+    "tokens"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mk-kilo/llm-api-cost-cli.git"
+  },
+  "homepage": "https://tokenhubs.dev",
+  "bugs": {
+    "url": "https://github.com/mk-kilo/llm-api-cost-cli/issues"
+  }
+}
