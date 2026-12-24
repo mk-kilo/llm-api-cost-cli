@@ -6,13 +6,13 @@ Interactive web calculator (shareable URLs): **https://tokenhubs.dev**
 
 Requires Node.js 18 or newer. No runtime dependencies. Works offline with the bundled dataset.
 
-> Status: not yet published to npm. Until it is, run it from a checkout (see [Run from a checkout](#run-from-a-checkout)).
+> Status: not yet published to the npm registry. Run it directly from GitHub right now with `npx github:mk-kilo/llm-api-cost-cli`, or from a local checkout (see [Run from a checkout](#run-from-a-checkout)).
 
 ## Quick start
 
 ```bash
 # Estimate monthly spend for gpt-6.2-sol at 500 req/day, 1500 in / 400 out, 30% cached, 5% gateway fee
-npx llm-api-cost-cli \
+npx github:mk-kilo/llm-api-cost-cli \
   --model openai/gpt-6.2-sol \
   --in 1500 \
   --out 400 \
